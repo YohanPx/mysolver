@@ -14,6 +14,9 @@ import pytest
 from mysolver import euler, rk2, rk4, solve
 
 
+heun = partial(rk2, alpha=1)  # Define the Heun method which is an RK2 method with alpha = 1.
+
+
 def exponential_growth(t, y):
     return y
 
@@ -21,45 +24,26 @@ def exponential_growth(t, y):
 y0 = np.array([1.0])
 
 
-def test_euler():
+@pytest.mark.parametrize(
+    "method, tolerance",
+    [
+        (euler, 1e-1),
+        (heun, 1e-3),
+        (rk2, 1e-3),
+        (rk4, 1e-7),
+    ],
+)
+def test_convergence(method, tolerance):
     _, y = solve(
         exponential_growth,
         0,
         1,
         y0,
         N=50,
-        method=euler,
+        method=method,
     )
 
-    assert np.abs(y[-1, 0] - math.e) < 1e-1
-    
-
-def test_rk2():
-    _, y = solve(
-        exponential_growth,
-        0,
-        1,
-        y0,
-        N=50,
-        method=rk2,
-    )
-
-    assert np.abs(y[-1, 0] - math.e) < 1e-3
-
-
-def test_heun():
-    heun = partial(rk2, alpha=1)
-
-    _, y = solve(
-        exponential_growth,
-        0,
-        1,
-        y0,
-        N=50,
-        method=heun,
-    )
-
-    assert np.abs(y[-1, 0] - math.e) < 1e-3
+    assert np.abs(y[-1, 0] - math.e) < tolerance
 
 
 def test_rk2_invalid_alpha():
@@ -76,20 +60,16 @@ def test_rk2_invalid_alpha():
         )
 
 
-def test_rk4():
-    _, y = solve(
-        exponential_growth,
-        0,
-        1,
-        y0,
-        N=50,
-        method=rk4,
-    )
-
-    assert np.abs(y[-1, 0] - math.e) < 1e-7
-
-
-def test_order_euler():
+@pytest.mark.parametrize(
+    "method, order",
+    [
+        (euler, 1),
+        (rk2, 2),
+        (heun, 2),
+        (rk4, 4),
+    ],
+)
+def test_order(method, order):
     errors = []
     steps = []
 
@@ -100,7 +80,7 @@ def test_order_euler():
             1,
             y0,
             N=N,
-            method=euler,
+            method=method,
         )
 
         errors.append(np.abs(y[-1, 0] - math.e))
@@ -112,59 +92,7 @@ def test_order_euler():
         1,
     ).convert().coef[1]
 
-    assert abs(slope - 1) < 0.1
-
-
-def test_order_rk2():
-    errors = []
-    steps = []
-
-    for N in range(10, 101, 10):
-        _, y = solve(
-            exponential_growth,
-            0,
-            1,
-            y0,
-            N=N,
-            method=rk2,
-        )
-
-        errors.append(np.abs(y[-1, 0] - math.e))
-        steps.append(1 / N)
-
-    slope = np.polynomial.Polynomial.fit(
-        np.log(steps),
-        np.log(errors),
-        1,
-    ).convert().coef[1]
-    
-    assert abs(slope - 2) < 0.1
-
-
-def test_order_rk4():
-    errors = []
-    steps = []
-
-    for N in range(10, 101, 10):
-        _, y = solve(
-            exponential_growth,
-            0,
-            1,
-            y0,
-            N=N,
-            method=rk4,
-        )
-
-        errors.append(np.abs(y[-1, 0] - math.e))
-        steps.append(1 / N)
-
-    slope = np.polynomial.Polynomial.fit(
-        np.log(steps),
-        np.log(errors),
-        1,
-    ).convert().coef[1]
-    
-    assert abs(slope - 4) < 0.1
+    assert abs(slope - order) < 0.1
 
 
 def test_backward_integration():
