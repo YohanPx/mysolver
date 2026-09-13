@@ -12,9 +12,11 @@ import numpy as np
 import pytest
 
 from mysolver import euler, rk2, rk4, solve
+from mysolver.analysis import convergence_study
 
 
-heun = partial(rk2, alpha=1)  # Define the Heun method which is an RK2 method with alpha = 1.
+# Heun's method corresponds to RK2 with alpha = 1.
+heun = partial(rk2, alpha=1)
 
 
 def exponential_growth(t, y):
@@ -61,7 +63,7 @@ def test_rk2_invalid_alpha():
 
 
 @pytest.mark.parametrize(
-    "method, order",
+    "method, expected_order",
     [
         (euler, 1),
         (rk2, 2),
@@ -69,30 +71,18 @@ def test_rk2_invalid_alpha():
         (rk4, 4),
     ],
 )
-def test_order(method, order):
-    errors = []
-    steps = []
-
-    for N in range(10, 101, 10):
-        _, y = solve(
-            exponential_growth,
-            0,
-            1,
-            y0,
-            N=N,
-            method=method,
+def test_order(method, expected_order):
+    _, _, order = convergence_study(
+        exponential_growth,
+        0,
+        1,
+        y0,
+        range(10, 101, 10),
+        method,
+        np.exp,
         )
 
-        errors.append(np.abs(y[-1, 0] - math.e))
-        steps.append(1 / N)
-
-    slope = np.polynomial.Polynomial.fit(
-        np.log(steps),
-        np.log(errors),
-        1,
-    ).convert().coef[1]
-
-    assert abs(slope - order) < 0.1
+    assert abs(order - expected_order) < 0.1
 
 
 def test_backward_integration():
