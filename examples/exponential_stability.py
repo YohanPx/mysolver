@@ -1,3 +1,14 @@
+"""
+Example: study the stability of y' = lambda_ * y on [0, 1] with y(0) = 1.
+The stability criterion is |R(lambda_ * h)| <= 1, where R(z) is the
+amplification factor of the method considered, and h is the time step.
+
+We plot the stability region of each method in the complex plane and
+solve the equation for various time steps, showing that the solution
+explodes when h is too large, or equivalently when the number of points
+N is too small.
+"""
+
 import numpy as np
 import matplotlib.pyplot as plt
 

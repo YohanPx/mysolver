@@ -1,14 +1,14 @@
 """
-Example: solve u'' = -u on [0, 4π] with the initial conditions
+Example: solve u'' = -u on [0, 8π] with the initial conditions
 u(0) = 0 and u'(0) = 1.
 
 This ODE can be rewritten as the first-order system
 y' = (u', v') = (v, -u).
 
-The numerical solutions obtained with Euler and RK4 are compared
+The numerical solutions obtained with Euler, RK2 and RK4 are compared
 with the exact solution u(t) = sin(t).
 The temporal evolution of the energy E = (u' ** 2 + u ** 2) / 2 is
-also plotted for both methods.
+also plotted for each methods.
 """
 
 from math import pi
@@ -16,7 +16,7 @@ from math import pi
 import numpy as np
 import matplotlib.pyplot as plt
 
-from mysolver import euler, rk4, solve
+from mysolver import euler, rk2, rk4, solve
 
 
 def harmonic_oscillator(t, y):
@@ -24,11 +24,13 @@ def harmonic_oscillator(t, y):
 
 
 y0 = np.array([0.0, 1.0])
+t_f = 8 * pi
 
-fig, ax = plt.subplots(2, 3, figsize=(12, 8))
+fig, ax = plt.subplots(3, 3, figsize=(24, 12))
 
 methods = (
     ("Euler", euler),
+    ("RK2", rk2),
     ("RK4", rk4),
 )
 
@@ -36,9 +38,9 @@ for i, (name, method) in enumerate(methods):
     t, y = solve(
         harmonic_oscillator,
         0,
-        4 * pi,
+        t_f,
         y0,
-        N=50,
+        N=100,
         method=method,
     )
 
