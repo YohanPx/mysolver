@@ -1,6 +1,8 @@
 """
 Example: solve the (non-linear) pendulum equation
 theta'' + sin(theta) = 0
+with the initial condition
+theta(0) = theta0 and theta'(0) = 0
 for various numerical methods.
 """
 
@@ -19,7 +21,7 @@ def pendulum(t, y):
     ])
 
 
-y0 = np.array([pi / 4, 0])
+theta0_denominators = [12, 4, 2]
 t_f = 10 * pi
 
 fig, ax = plt.subplots(2, 3, figsize=(15, 12))
@@ -31,24 +33,29 @@ methods = (
 )
 
 for i, (name, method) in enumerate(methods):
-    t, y = solve(
-        pendulum,
-        0,
-        t_f,
-        y0,
-        N=1000,
-        method=method,
-    )
+    for theta0_denominator in theta0_denominators:
+        y0 = np.array([pi / theta0_denominator, 0])
+        t, y = solve(
+            pendulum,
+            0,
+            t_f,
+            y0,
+            N=1000,
+            method=method,
+        )
 
-    ax[0, i].plot(t, y[:, 0])
-    ax[0, i].set_title(f"{name} solution")
-    ax[0, i].set_xlabel(r"$t$")
-    ax[0, i].set_ylabel(r"$\theta$")
+        ax[0, i].plot(t, y[:, 0], label=rf"$\theta_0 = \pi / {theta0_denominator}$")
+        ax[0, i].set_title(f"{name} solution")
+        ax[0, i].set_xlabel(r"$t$")
+        ax[0, i].set_ylabel(r"$\theta$")
+        ax[0, i].legend()
 
-    ax[1, i].plot(y[:, 0], y[:, 1])
-    ax[1, i].set_title(f"{name} phase portrait")
-    ax[1, i].set_xlabel(r"$\theta$")
-    ax[1, i].set_ylabel(r"$\dot{\theta}$")
+        ax[1, i].plot(y[:, 0], y[:, 1], label=rf"$\theta_0 = \pi / {theta0_denominator}$")
+        ax[1, i].set_title(f"{name} phase portrait")
+        ax[1, i].set_xlabel(r"$\theta$")
+        ax[1, i].set_ylabel(r"$\dot{\theta}$")
+        ax[1, i].set_aspect("equal")
+        ax[1, i].legend()
 
 
 fig.tight_layout()
