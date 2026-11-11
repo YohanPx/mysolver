@@ -15,56 +15,40 @@ def f(t, y):
     return y
 
 
-def test_y0_number():
-    _, y = solve(
-        f,
-        0,
-        1,
-        1,
-        N=50,
-    )
-
-    assert y.shape == (51, 1)
-    assert np.abs(y[-1, 0] - math.e) < 1e-7
-
-
-def test_y0_list():
-    _, y = solve(
-        f,
-        0,
+@pytest.mark.parametrize(
+    "y0",
+    [
         1,
         [1],
-        N=50,
-    )
-
-    assert y.shape == (51, 1)
-    assert np.abs(y[-1, 0] - math.e) < 1e-7
-
-
-def test_y0_tuple():
-    _, y = solve(
-        f,
-        0,
-        1,
         (1,),
-        N=50,
-    )
-
-    assert y.shape == (51, 1)
-    assert np.abs(y[-1, 0] - math.e) < 1e-7
-
-
-def test_y0_ndarray():
+        np.array([1]),
+    ],
+)
+def test_y0_types(y0):
     _, y = solve(
         f,
         0,
         1,
-        np.array([1]),
+        y0,
         N=50,
     )
 
     assert y.shape == (51, 1)
     assert np.abs(y[-1, 0] - math.e) < 1e-7
+
+
+def test_y0_complex():
+    _, y = solve(
+        f,
+        0,
+        1,
+        1 + 1j,
+        N=50,
+    )
+
+    assert y.dtype == complex
+    assert np.abs(y[-1, 0].real - math.e) < 1e-7
+    assert np.abs(y[-1, 0].imag - math.e) < 1e-7
 
 
 def test_y0_multidimensional():
@@ -139,6 +123,26 @@ def test_N_not_integer():
         )
 
 
+@pytest.mark.parametrize(
+    "N",
+    [
+        True,
+        False,
+        np.bool_(True),
+        np.bool_(False),
+    ],
+)
+def test_N_bool(N):
+    with pytest.raises(ValueError):
+        _, _ = solve(
+            f,
+            0,
+            1,
+            1,
+            N=N,
+        )
+
+
 def test_N_numpy_int():
     _, y = solve(
         f,
@@ -153,16 +157,34 @@ def test_N_numpy_int():
 
 
 def test_a_equal_b():
+    def f_should_not_be_called(t, y):
+        raise AssertionError("f should not be called when a == b.")
+
     t, y = solve(
-        f,
+        f_should_not_be_called,
         0,
         0,
         1,
         N=50,
     )
 
-    assert np.all(t == t[0])
-    assert np.all(y == y[0])
+    assert np.all(t == 0)
+    assert np.all(y == 1)
+
+
+def test_backward_integration():
+    yf = np.array([math.e])
+    t, y = solve(
+        f,
+        1,
+        0,
+        yf,
+        N=50,
+    )
+
+    assert t[0] == 1
+    assert t[-1] == 0
+    assert np.abs(y[-1, 0] - 1) < 1e-7
 
 
 def test_multiple_initial_conditions():

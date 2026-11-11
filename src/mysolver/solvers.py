@@ -24,9 +24,7 @@ def rk2(f, y, t, h, alpha=0.5):
 
 
 def rk4(f, y, t, h):
-    """
-    Fourth-order Runge-Kutta method.
-    """
+    """Fourth-order Runge-Kutta method."""
     k1 = f(t, y)
     k2 = f(t + h / 2, y + (h / 2) * k1)
     k3 = f(t + h / 2, y + (h / 2) * k2)
@@ -41,21 +39,25 @@ def solve(f, a, b, y0, N, method=rk4):
     with N steps. Here y can be an n-dimensional vector, and y0 may be
     a scalar or a one-dimensional sequence of numbers which will be
     converted internally into a np.array.
-    
+
     The method is a function of the form method(f, y, t, h)
     that computes the next point y(t + h) from the current point y(t),
     where h is the time step.
-    
+
     Returns t = np.linspace(a, b, N + 1) and an np.ndarray y
     containing the numerical solution, y[i, j] is the value
     of the jth component of y at the ith point.
 
     If b < a the problem is solved backwards in time, from a to b.
     If b == a then y[i, :] = y0 for any i.
-    
+
     N must be a positive integer.
     """
-    if not isinstance(N, (int, np.integer)) or N <= 0:
+    if (
+        not isinstance(N, (int, np.integer))
+        or isinstance(N, (bool, np.bool_))
+        or N <= 0
+    ):
         raise ValueError("N must be a positive integer.")
 
     y0 = np.asarray(y0)
@@ -74,8 +76,15 @@ def solve(f, a, b, y0, N, method=rk4):
 
     h = (b - a) / N
     t = np.linspace(a, b, N + 1)
-    y = np.empty((N + 1, len(y0)))
+    y = np.empty(
+        (N + 1, y0.size),
+        dtype=np.result_type(y0.dtype, float)
+    )
     y[0] = y0
+
+    if b == a:
+        y[:] = y0
+        return t, y
 
     for n in range(N):
         y[n + 1] = method(f, y[n], t[n], h)

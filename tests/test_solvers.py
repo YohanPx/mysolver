@@ -83,18 +83,3 @@ def test_order(method, expected_order):
         )
 
     assert abs(order - expected_order) < 0.1
-
-
-def test_backward_integration():
-    yf = np.array([math.e])
-    t, y = solve(
-        exponential_growth,
-        1,
-        0,
-        yf,
-        N=50,
-    )
-
-    assert t[0] == 1
-    assert t[-1] == 0
-    assert np.abs(y[-1, 0] - 1) < 1e-7
