@@ -4,7 +4,11 @@ A small Python package for solving ordinary differential equations (ODEs) numeri
 
 ## Installation
 
-Clone the repository and install the package with:
+Python 3.13 or later is required.
+
+Clone the repository and navigate to the project directory.
+
+Install the package with:
 
 ```bash
 pip install .
@@ -13,7 +17,7 @@ pip install .
 For development, including the tests and plotting dependencies:
 
 ```bash
-pip install ".[dev]"
+pip install -e ".[dev]"
 ```
 
 ## Usage
@@ -30,11 +34,14 @@ $$
 y' = f(t, y)\,, \qquad y(a) = y_0.
 $$
 
+`solve` takes `N` equal time steps and returns `(t, y)`.
+The array `t` contains `N + 1` time points, including both endpoints.
+The solution array `y` has one row per time point and one column per
+state component. For a scalar ODE, use `y[:, 0]` to access the solution values.
+
 For example:
 
 ```python
-
-import numpy as np
 
 from mysolver import solve
 
@@ -55,12 +62,25 @@ t, y = solve(
 
 The exact solution in this example is $y(t) = e^t$.
 
+By default, `solve` uses RK4. Other methods can be selected using the `method` argument:
+
+```python
+from mysolver import euler
+
+t, y = solve(f, 0, 1, 1, N=50, method=euler)
+```
+
+The solver supports scalar and vector-valued initial conditions, as well as backward integration.
+
 ## Examples
 
-The `examples/` directory contains examples illustrating the use of the package:
+The `examples/` directory contains numerical experiments illustrating the behavior of different ODE solvers:
 
-- `exponential.py`: exponential growth and comparison of Euler and RK4.
-- `harmonic_oscillator.py`: numerical solution of the harmonic oscillator, including energy conservation.
+- **Exponential growth:** accuracy, computational cost and stability.
+- **Harmonic oscillator:** short- and long-term behavior, phase portraits, energy conservation and stability.
+- **Lotka-Volterra equations:** predator-prey dynamics and conservation of a first integral.
+- **Nonlinear pendulum:** numerical solutions, phase portraits, energy conservation and period dependence on amplitude.
+- **Two-body problem:** elliptic, parabolic and hyperbolic trajectories, energy and angular momentum conservation.
 
 Run an example with:
 ```bash

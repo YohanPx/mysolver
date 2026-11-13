@@ -3,6 +3,7 @@ Various tests to check that the function convergence_study
 has the expected behavior in various situations
 """
 
+import math
 
 import numpy as np
 import pytest
@@ -75,6 +76,19 @@ def test_N_values_non_positive():
         )
 
 
+def test_a_equal_b():
+    with pytest.raises(ValueError):
+        convergence_study(
+            f,
+            0,
+            0,
+            1,
+            [10, 20, 30],
+            euler,
+            np.exp,
+        )
+
+
 def test_returned_steps():
     N_values = range(10, 101, 10)
 
@@ -86,9 +100,9 @@ def test_returned_steps():
         N_values,
         euler,
         np.exp,
-        )
+    )
 
-    assert np.array_equal(steps, np.array([1/N for N in N_values]))
+    assert np.array_equal(steps, np.array([1 / N for N in N_values]))
 
 
 def test_returned_errors():
@@ -102,7 +116,7 @@ def test_returned_errors():
         N_values,
         euler,
         np.exp,
-        )
+    )
 
     assert np.all(np.diff(errors) < 0)
 
@@ -118,6 +132,23 @@ def test_order_euler():
         N_values,
         euler,
         np.exp,
-        )
+    )
 
+    assert abs(order - 1) < 0.1
+
+
+def test_order_euler_backward():
+    N_values = range(10, 101, 10)
+
+    steps, _, order = convergence_study(
+        f,
+        1,
+        0,
+        math.e,
+        N_values,
+        euler,
+        np.exp,
+    )
+
+    assert np.all(steps > 0)
     assert abs(order - 1) < 0.1

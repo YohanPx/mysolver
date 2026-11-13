@@ -3,12 +3,15 @@ Example: solve u'' = -u on [0, 100π] with the initial conditions
 u(0) = 0 and u'(0) = 1.
 
 This ODE can be rewritten as the first-order system
-y' = (u', v') = (v, -u).
+y' = (v, -u), where y = (u, v) and v = u'.
 
 The numerical solutions obtained with Euler, RK2 and RK4 are compared
 with the exact solution u(t) = sin(t).
 The temporal evolution of the energy E = (u' ** 2 + u ** 2) / 2 is
 also plotted for each method.
+
+The long-term evolution illustrates the accumulation of numerical
+errors and the energy drift of the different methods.
 """
 
 from math import pi
@@ -44,12 +47,12 @@ for i, (name, method) in enumerate(methods):
         method=method,
     )
 
-    sol_real = np.sin(t)
-    error = np.abs(y[:, 0] - sol_real)
+    u_exact = np.sin(t)
+    error = np.abs(y[:, 0] - u_exact)
     energy = 0.5 * (y[:, 0] ** 2 + y[:, 1] ** 2)
 
     ax[i, 0].plot(t, y[:, 0], label=name)
-    ax[i, 0].plot(t, sol_real, label="Exact solution")
+    ax[i, 0].plot(t, u_exact, label="Exact solution")
     ax[i, 0].set_title(f"{name} solution")
     ax[i, 0].set_xlabel("t")
     ax[i, 0].set_ylabel("u")

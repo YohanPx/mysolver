@@ -3,7 +3,7 @@ Example: solve u'' = -u on [0, 100π] with the initial conditions
 u(0) = 0 and u'(0) = 1 and plot the phase portrait.
 
 This ODE can be rewritten as the first-order system
-y' = (u', v') = (v, -u).
+y' = (v, -u), where y = (u, v) and v = u'.
 
 The numerical solutions obtained with Euler, RK2 and RK4 are compared
 with the exact solution in the phase plane (u, u').
@@ -45,13 +45,13 @@ for name, method in methods:
 
     u, u_dot = y[:, 0], y[:, 1]
 
-    ax[0].plot(u, u_dot, label=name)
-    ax[1].plot(u, u_dot, label=name)
+    for axis in ax:
+        axis.plot(u, u_dot, label=name)
 
 
 theta = np.linspace(0, 2 * pi, N)
-ax[0].plot(np.sin(theta), np.cos(theta), label="Exact")
-ax[1].plot(np.sin(theta), np.cos(theta), label="Exact")
+for axis in ax:
+    axis.plot(np.sin(theta), np.cos(theta), label="Exact")
 
 for axis in ax:
     axis.set_xlabel(r"$u$")
@@ -60,7 +60,7 @@ for axis in ax:
     axis.legend()
 
 ax[0].set_title("Phase portrait for the harmonic oscillator")
-ax[1].set_title("Zoom near the unity circle")
+ax[1].set_title("Zoom near the unit circle")
 
 ax[1].set_xlim(-1.2, 1.2)
 ax[1].set_ylim(-1.2, 1.2)

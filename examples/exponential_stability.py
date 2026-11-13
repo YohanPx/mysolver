@@ -1,12 +1,15 @@
 """
-Example: study the stability of y' = lambda_ * y on [0, 1] with y(0) = 1.
-The stability criterion is |R(lambda_ * h)| <= 1, where R(z) is the
-amplification factor of the method considered, and h is the time step.
+Example: study the stability of y' = lambda_ * y on [0, 1]
+with y(0) = 1.
 
-We plot the stability region of each method in the complex plane and
-solve the equation for various time steps, showing that the solution
-explodes when h is too large, or equivalently when the number of points
-N is too small.
+The stability criterion is |R(lambda_ * h)| <= 1, where R(z)
+is the amplification factor of the numerical method and h
+is the time step.
+
+We plot the stability boundaries |R(z)| = 1 in the complex
+plane and solve the equation with different numbers of steps,
+illustrating how an excessively large time step can lead
+to numerical instability.
 """
 
 import numpy as np
@@ -50,7 +53,6 @@ ax_rk2_error = fig.add_subplot(gs[2, 1])
 ax_rk4_solution = fig.add_subplot(gs[3, 0])
 ax_rk4_error = fig.add_subplot(gs[3, 1])
 
-
 methods = (
     ("Euler", euler, R_euler, "tab:blue"),
     ("RK2", rk2, R_rk2, "tab:orange"),
@@ -62,7 +64,7 @@ N_values = {
     "RK2": [49, 50, 51, 500],
     "RK4": [35, 36, 500],
 }
-    
+
 axes = {
     "Euler": (ax_euler_solution, ax_euler_error),
     "RK2": (ax_rk2_solution, ax_rk2_error),
@@ -83,7 +85,7 @@ for name, method, R_method, color in methods:
         levels=[1],
         colors=color,
     )
-    
+
     ax_stability.plot([], [], color=color, label=name)
 
     ax1, ax2 = axes[name]
@@ -112,9 +114,11 @@ for name, method, R_method, color in methods:
     ax2.legend()
 
 
+ax_stability.axhline(0, color="gray", linewidth=0.5)
+ax_stability.axvline(0, color="gray", linewidth=0.5)
 ax_stability.set_xlabel("Re(z)")
 ax_stability.set_ylabel("Im(z)")
-ax_stability.set_title("Stability regions")
+ax_stability.set_title("Stability boundaries")
 ax_stability.legend(
     loc="upper center",
     bbox_to_anchor=(0.5, 1.45),

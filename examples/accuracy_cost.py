@@ -1,11 +1,16 @@
 """
+Example: compare the accuracy of Euler, RK2 and RK4 for y' = y
+with y(0) = 1 on [0, 1].
 
+The computational cost is measured by the number of evaluations
+of f(t, y). We plot the final absolute error as a function of
+this cost for each method.
 """
 
 import numpy as np
 import matplotlib.pyplot as plt
 
-from mysolver import euler, rk2, rk4, solve
+from mysolver import euler, rk2, rk4
 from mysolver.analysis import convergence_study
 
 
@@ -23,8 +28,8 @@ methods = {
 nb_calls = np.arange(20, 201, 20)
 
 
-for method in methods:
-    N_values = nb_calls // methods[method][1]
+for name, (method, cost) in methods.items():
+    N_values = nb_calls // cost
 
     _, errors, _ = convergence_study(
         f,
@@ -32,17 +37,17 @@ for method in methods:
         1,
         1,
         N_values,
-        methods[method][0],
+        method,
         np.exp,
     )
 
-    plt.plot(nb_calls, errors, label=method)
+    plt.plot(nb_calls, errors, label=name)
 
 
 plt.xscale("log")
 plt.yscale("log")
-plt.xlabel("Number of calls of f(t,y)")
+plt.xlabel("Number of evaluations of f(t,y)")
 plt.ylabel("Absolute error")
 plt.legend()
-plt.title("Error vs Cost for y' = y")
+plt.title("Error vs computational cost for y' = y")
 plt.show()

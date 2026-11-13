@@ -1,10 +1,15 @@
 """
-Example: for the Lotka_Volterra equations
+Example: study the conservation of a first integral of the
+Lotka-Volterra predator-prey equations
+
 x' = alpha * x - beta * x * y
 y' = -gamma * y + delta * x * y
-study the conserved quantity
-H(x, y) = delta * x - gamma * ln(x) + beta * y - alpha * ln(y)
-and its evolution for various numerical methods.
+
+The conserved quantity is
+H(x, y) = delta * x - gamma * ln(x) + beta * y - alpha * ln(y).
+
+We compare the numerical conservation of H for Euler, RK2
+and RK4 by plotting H(t) - H(0).
 """
 
 import numpy as np
@@ -25,7 +30,7 @@ def lotka_volterra(t, y):
     ])
 
 
-def h(x, y):
+def conserved_quantity(x, y):
     return delta * x - gamma * np.log(x) + beta * y - alpha * np.log(y)
 
 
@@ -50,12 +55,15 @@ for i, (name, method) in enumerate(methods):
         method=method,
     )
 
-    delta_h = h(y[:, 0], y[:, 1]) - h(y0[0], y0[1])
+    delta_h = (
+        conserved_quantity(y[:, 0], y[:, 1])
+        - conserved_quantity(y0[0], y0[1])
+    )
 
     ax[i].plot(t, delta_h)
     ax[i].set_title(f"{name}")
     ax[i].set_xlabel(r"$t$")
-    ax[i].set_ylabel(r"H(t) - H(0)")
+    ax[i].set_ylabel(r"$H(t) - H(0)$")
 
 
 fig.tight_layout()

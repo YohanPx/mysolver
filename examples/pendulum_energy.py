@@ -1,9 +1,14 @@
 """
-Example: for the (non-linear) pendulum equation
+Example: study the conservation of energy for the nonlinear
+pendulum equation
+
 theta'' + sin(theta) = 0
-study the evolution of the conserved energy
-E = 0.5 * (theta' ** 2) - cos(theta)
-for various numerical methods.
+
+The conserved energy is
+E = 0.5 * theta' ** 2 - cos(theta).
+
+We compare the numerical conservation of energy for Euler,
+RK2 and RK4 by plotting E(t) - E(0).
 """
 
 from math import pi
@@ -17,12 +22,13 @@ from mysolver import euler, rk2, rk4, solve
 def pendulum(t, y):
     return np.array([
         y[1],
-        -np.sin(y[0])
+        -np.sin(y[0]),
     ])
 
 
 def energy(theta, theta_dot):
     return 0.5 * (theta_dot ** 2) - np.cos(theta)
+
 
 y0 = np.array([pi / 4, 0])
 t_f = 10 * pi
@@ -50,7 +56,7 @@ for i, (name, method) in enumerate(methods):
     ax[i].plot(t, delta_energy)
     ax[i].set_title(f"{name} energy")
     ax[i].set_xlabel(r"$t$")
-    ax[i].set_ylabel(r"$E(t) + E(0)$")
+    ax[i].set_ylabel(r"$E(t) - E(0)$")
 
 
 fig.tight_layout()
