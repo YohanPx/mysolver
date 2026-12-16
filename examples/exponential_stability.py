@@ -30,11 +30,11 @@ def R_euler(z):
 
 
 def R_rk2(z):
-    return 1 + z + (z ** 2) / 2
+    return 1 + z + z**2 / 2
 
 
 def R_rk4(z):
-    return 1 + z + (z ** 2) / 2 + (z ** 3) / 6 + (z ** 4) / 24
+    return 1 + z + z**2 / 2 + z**3 / 6 + z**4 / 24
 
 
 fig = plt.figure(figsize=(20, 18), layout="constrained")
