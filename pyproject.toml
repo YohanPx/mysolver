@@ -11,6 +11,8 @@ requires-python = ">=3.13"
 dependencies = [
     "numpy",
 ]
+license = "MIT"
+license-files = ["LICENSE"]
 
 [project.optional-dependencies]
 dev = [
